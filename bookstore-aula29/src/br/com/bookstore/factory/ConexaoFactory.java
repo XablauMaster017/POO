@@ -4,11 +4,7 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 
-/**
- * Fábrica de conexões JDBC com o banco SQLite local "bookstore.db".
- */
 public final class ConexaoFactory {
-
     private static final String URL = "jdbc:sqlite:bookstore.db";
 
     private ConexaoFactory() {

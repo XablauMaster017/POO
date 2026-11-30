@@ -6,13 +6,8 @@ import br.com.starlog.model.Produto;
 
 import java.util.List;
 
-/**
- * Simulação de negócio do Almoxarifado StarLog - ciclo CRUD completo.
- */
 public class Main {
-
     public static void main(String[] args) {
-
         ProdutoDAO dao = new ProdutoDAOSqlite();
 
         System.out.println("=== 1) CREATE: cadastrando 2 itens ===");

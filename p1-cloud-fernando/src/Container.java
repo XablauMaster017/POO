@@ -1,13 +1,6 @@
 import java.util.Objects;
 
-/**
- * RN01 - Domínio e Identidade Absoluta.
- *
- * Representa uma aplicação (container) que roda dentro de um Servidor.
- * Regra de Identidade: dois Containers são iguais se possuem o mesmo ID.
- */
 public class Container {
-
     private String id;
     private String nomeApp;
     private double ramNecessaria;

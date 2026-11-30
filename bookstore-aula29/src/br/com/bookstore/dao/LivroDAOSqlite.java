@@ -12,15 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Implementação concreta de LivroDAO usando SQLite (JDBC).
- *
- * - DDL determinístico: cria a tabela no construtor, se não existir.
- * - try-with-resources em todos os métodos (sem vazamento de recursos).
- * - mapearLinha centraliza a extração de colunas (evita duplicação).
- */
 public class LivroDAOSqlite implements LivroDAO {
-
     public LivroDAOSqlite() {
         criarTabelaSeNaoExistir();
     }
@@ -42,9 +34,6 @@ public class LivroDAOSqlite implements LivroDAO {
         }
     }
 
-    /**
-     * Método centralizador: transforma a linha atual do ResultSet em um Livro.
-     */
     private Livro mapearLinha(ResultSet rs) throws SQLException {
         Long id = rs.getLong("id");
         String titulo = rs.getString("titulo");
@@ -58,20 +47,17 @@ public class LivroDAOSqlite implements LivroDAO {
         String sql = "INSERT INTO livros (titulo, autor, preco) VALUES (?, ?, ?);";
         try (Connection conn = ConexaoFactory.obterConexao();
              PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-
             stmt.setString(1, livro.getTitulo());
             stmt.setString(2, livro.getAutor());
             stmt.setDouble(3, livro.getPreco());
 
             stmt.executeUpdate();
 
-            // Captura o id autoincrement e sincroniza no objeto em memória.
             try (ResultSet chaves = stmt.getGeneratedKeys()) {
                 if (chaves.next()) {
                     livro.setId(chaves.getLong(1));
                 }
             }
-
         } catch (SQLException e) {
             throw new RuntimeException("Erro ao salvar livro: " + e.getMessage(), e);
         }
@@ -82,17 +68,14 @@ public class LivroDAOSqlite implements LivroDAO {
         String sql = "SELECT id, titulo, autor, preco FROM livros WHERE id = ?;";
         try (Connection conn = ConexaoFactory.obterConexao();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
-
             stmt.setLong(1, id);
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
-                    // Encontrou: devolve o Livro dentro da "caixinha" Optional.
                     return Optional.of(mapearLinha(rs));
                 }
-                // Não encontrou: devolve caixinha vazia (nunca null).
+
                 return Optional.empty();
             }
-
         } catch (SQLException e) {
             throw new RuntimeException("Erro ao consultar livro por ID: " + e.getMessage(), e);
         }
@@ -105,11 +88,9 @@ public class LivroDAOSqlite implements LivroDAO {
         try (Connection conn = ConexaoFactory.obterConexao();
              PreparedStatement stmt = conn.prepareStatement(sql);
              ResultSet rs = stmt.executeQuery()) {
-
             while (rs.next()) {
                 lista.add(mapearLinha(rs));
             }
-
         } catch (SQLException e) {
             throw new RuntimeException("Erro ao listar livros: " + e.getMessage(), e);
         }

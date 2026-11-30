@@ -12,16 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Implementação concreta de ProdutoDAO usando SQLite (JDBC) - CRUD completo.
- *
- * - DDL no construtor (cria a tabela se não existir).
- * - atualizar/excluir inspecionam executeUpdate() e retornam (afetadas > 0).
- * - listarTodos usa ORDER BY nome ASC para estabilizar a renderização.
- * - mapearLinha centraliza a extração de colunas.
- */
 public class ProdutoDAOSqlite implements ProdutoDAO {
-
     public ProdutoDAOSqlite() {
         criarTabelaSeNaoExistir();
     }
@@ -56,7 +47,6 @@ public class ProdutoDAOSqlite implements ProdutoDAO {
         String sql = "INSERT INTO produtos (nome, preco, estoque) VALUES (?, ?, ?);";
         try (Connection conn = ConexaoFactory.obterConexao();
              PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-
             stmt.setString(1, produto.getNome());
             stmt.setDouble(2, produto.getPreco());
             stmt.setInt(3, produto.getEstoque());
@@ -68,7 +58,6 @@ public class ProdutoDAOSqlite implements ProdutoDAO {
                     produto.setId(chaves.getLong(1));
                 }
             }
-
         } catch (SQLException e) {
             throw new RuntimeException("Erro ao salvar produto: " + e.getMessage(), e);
         }
@@ -79,7 +68,6 @@ public class ProdutoDAOSqlite implements ProdutoDAO {
         String sql = "SELECT id, nome, preco, estoque FROM produtos WHERE id = ?;";
         try (Connection conn = ConexaoFactory.obterConexao();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
-
             stmt.setLong(1, id);
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
@@ -87,7 +75,6 @@ public class ProdutoDAOSqlite implements ProdutoDAO {
                 }
                 return Optional.empty();
             }
-
         } catch (SQLException e) {
             throw new RuntimeException("Erro ao buscar produto por ID: " + e.getMessage(), e);
         }
@@ -100,11 +87,9 @@ public class ProdutoDAOSqlite implements ProdutoDAO {
         try (Connection conn = ConexaoFactory.obterConexao();
              PreparedStatement stmt = conn.prepareStatement(sql);
              ResultSet rs = stmt.executeQuery()) {
-
             while (rs.next()) {
                 lista.add(mapearLinha(rs));
             }
-
         } catch (SQLException e) {
             throw new RuntimeException("Erro ao listar catálogo: " + e.getMessage(), e);
         }
@@ -116,16 +101,14 @@ public class ProdutoDAOSqlite implements ProdutoDAO {
         String sql = "UPDATE produtos SET nome = ?, preco = ?, estoque = ? WHERE id = ?;";
         try (Connection conn = ConexaoFactory.obterConexao();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
-
             stmt.setString(1, produto.getNome());
             stmt.setDouble(2, produto.getPreco());
             stmt.setInt(3, produto.getEstoque());
             stmt.setLong(4, produto.getId());
 
             int linhasAfetadas = stmt.executeUpdate();
-            // Confirma de forma determinística se o registro existia e mudou.
-            return linhasAfetadas > 0;
 
+            return linhasAfetadas > 0;
         } catch (SQLException e) {
             throw new RuntimeException("Erro ao atualizar produto: " + e.getMessage(), e);
         }
@@ -136,13 +119,11 @@ public class ProdutoDAOSqlite implements ProdutoDAO {
         String sql = "DELETE FROM produtos WHERE id = ?;";
         try (Connection conn = ConexaoFactory.obterConexao();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
-
             stmt.setLong(1, id);
 
             int linhasAfetadas = stmt.executeUpdate();
-            // Se 0, o ID não existia -> retorna false (sem lançar erro).
-            return linhasAfetadas > 0;
 
+            return linhasAfetadas > 0;
         } catch (SQLException e) {
             throw new RuntimeException("Erro ao excluir produto: " + e.getMessage(), e);
         }

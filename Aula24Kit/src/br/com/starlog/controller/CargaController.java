@@ -32,8 +32,6 @@ public class CargaController {
     public void cadastrarCarga(String codigoRaw, String categoriaRaw, String pesoRaw, String valorRaw, TelaCadastroCarga tela) {
 
         try {
-            // PASSO 1: Conversão Segura de Tipos (Parse)
-            // Checamos campos vazios/nulos antes de tentar converter, para dar uma mensagem clara.
             if (pesoRaw == null || pesoRaw.trim().isEmpty()) {
                 throw new NumberFormatException("O campo Peso está vazio.");
             }
@@ -41,26 +39,19 @@ public class CargaController {
                 throw new NumberFormatException("O campo Valor Declarado está vazio.");
             }
 
-            // Aceita tanto vírgula quanto ponto como separador decimal (padrão BR -> padrão Java).
             double peso = Double.parseDouble(pesoRaw.trim().replace(",", "."));
             double valor = Double.parseDouble(valorRaw.trim().replace(",", "."));
 
-            // PASSO 2: Instanciar a classe de Modelo (Model)
-            // O próprio construtor do Model aplica o Fail-Fast das regras de negócio.
             Carga novaCarga = new Carga(codigoRaw, categoriaRaw, peso, valor);
 
-            // PASSO 3: Salvar no repositório de memória
             this.repositorio.add(novaCarga);
 
-            // PASSO 4: Notificar a View com Sucesso e atualizar a tela
             tela.exibirMensagemSucesso("Carga cadastrada com sucesso!\n" + novaCarga.toString());
             tela.atualizarRelatorio(gerarTextoRelatorio());
 
         } catch (NumberFormatException e) {
-            // Erros de digitação (ex: usuário digitou "abc" no peso, ou deixou o campo vazio)
             tela.exibirMensagemErro("Erro de formato numérico: Digite apenas números válidos para Peso e Valor!");
         } catch (IllegalArgumentException e) {
-            // Violações da regra de negócio disparadas pelo Model (Fail-Fast)
             tela.exibirMensagemErro("Regra de Negócio Violada: " + e.getMessage());
         }
     }

@@ -1,13 +1,6 @@
 import java.util.Objects;
 
-/**
- * RN01 - Domínio e Identidade Absoluta.
- *
- * Representa um cliente da NexusCloud.
- * Regra de Identidade: dois Clientes são iguais se possuem o mesmo CPF.
- */
 public class Cliente {
-
     private String cpf;
     private String nome;
 
@@ -32,10 +25,6 @@ public class Cliente {
         this.nome = nome;
     }
 
-    /**
-     * Identidade lógica de negócio: o CPF é o que distingue um cliente,
-     * não o endereço de memória. Essencial para usar Cliente como CHAVE do Map.
-     */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;

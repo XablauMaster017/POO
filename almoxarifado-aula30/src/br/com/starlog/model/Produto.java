@@ -1,22 +1,11 @@
 package br.com.starlog.model;
 
-/**
- * Entidade de Domínio (POJO) do Almoxarifado StarLog.
- *
- * Controle de invariantes via Fail-Fast no construtor:
- *  - nome: não nulo e com ao menos 3 caracteres;
- *  - preco: estritamente positivo (> 0);
- *  - estoque: não negativo (>= 0).
- * As validações são reaproveitadas pelos setters de preço e estoque.
- */
 public class Produto {
-
     private Long id;
     private String nome;
     private double preco;
     private int estoque;
 
-    /** Construtor de persistência (com id) - hidrata tuplas do banco. */
     public Produto(Long id, String nome, double preco, int estoque) {
         validarNome(nome);
         validarPreco(preco);
@@ -27,7 +16,6 @@ public class Produto {
         this.estoque = estoque;
     }
 
-    /** Construtor de negócio (sem id) - id será gerado pelo banco. */
     public Produto(String nome, double preco, int estoque) {
         this(null, nome, preco, estoque);
     }

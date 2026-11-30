@@ -2,30 +2,19 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-/**
- * RN01 / RN02 / RN03 / RN04 - Servidor virtual da NexusCloud.
- *
- * - Identidade (RN01): dois Servidores são iguais se possuem o mesmo IP.
- * - Associação (RN02): mantém uma lista cronológica de containers,
- *   inicializada na declaração para evitar NullPointerException.
- * - Resiliência (RN03): alocarContainer aplica política Fail-Fast.
- * - Streams (RN04): calcularRamEmUso soma a RAM sem laços imperativos.
- */
 public class Servidor {
-
     private String ip;
     private double precoPorHora;
     private double ramTotal;
     private boolean statusLigado;
 
-    // RN02: inicializado na declaração -> nunca é null.
     private List<Container> containers = new ArrayList<>();
 
     public Servidor(String ip, double ramTotal, double precoPorHora) {
         this.ip = ip;
         this.ramTotal = ramTotal;
         this.precoPorHora = precoPorHora;
-        this.statusLigado = false; // RN: o servidor nasce desligado.
+        this.statusLigado = false;
     }
 
     public void ligar() {
@@ -36,14 +25,6 @@ public class Servidor {
         this.statusLigado = false;
     }
 
-    /**
-     * RN03 - Motor de Alocação com política Fail-Fast.
-     *
-     * 1. Se o servidor estiver desligado -> ServidorOfflineException (unchecked).
-     * 2. Se a RAM em uso + a RAM do novo container ultrapassar a RAM total
-     *    -> CapacidadeExcedidaException (checked).
-     * Só depois de passar nas duas barreiras o container é adicionado.
-     */
     public void alocarContainer(Container c) throws CapacidadeExcedidaException {
         if (!statusLigado) {
             throw new ServidorOfflineException(
@@ -58,10 +39,6 @@ public class Servidor {
         containers.add(c);
     }
 
-    /**
-     * RN04 - Streams API (SEM for/while).
-     * Extrai (mapToDouble) a ramNecessaria de cada container e soma (sum).
-     */
     public double calcularRamEmUso() {
         return containers.stream()
                 .mapToDouble(Container::getRamNecessaria)

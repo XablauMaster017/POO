@@ -13,8 +13,6 @@ public class Carga {
     private final double valorDeclarado;
 
     public Carga(String codigoRastreio, String categoria, double peso, double valorDeclarado) {
-        // BARREIRA FAIL-FAST (Missão 2)
-        // Validamos ANTES de atribuir: se algo estiver errado, o objeto nem chega a existir.
         if (codigoRastreio == null || codigoRastreio.trim().isEmpty()) {
             throw new IllegalArgumentException("Código de rastreio não pode ser nulo ou vazio.");
         }
@@ -55,10 +53,8 @@ public class Carga {
      * Cargas perigosas ou pesadas possuem taxa base diferenciada.
      */
     public double calcularSeguro() {
-        // 1. Taxa base de 2% do valor declarado
         double seguro = valorDeclarado * 0.02;
 
-        // 2. Sobretaxa fixa de R$ 150,00 para carga PERIGOSA ou com peso superior a 100 kg
         if ("PERIGOSA".equals(categoria) || peso > 100) {
             seguro += 150.0;
         }

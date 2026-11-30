@@ -6,14 +6,8 @@ import br.com.bookstore.model.Livro;
 
 import java.util.List;
 
-/**
- * Roteiro canônico de testes do catálogo BookStore Enterprise.
- */
 public class Main {
-
     public static void main(String[] args) {
-
-        // 1. Aplica DIP: a variável é do tipo da INTERFACE, não da implementação.
         LivroDAO dao = new LivroDAOSqlite();
 
         System.out.println("=== 1) PERSISTINDO 3 OBRAS (Create) ===");
@@ -27,14 +21,14 @@ public class Main {
 
         System.out.println("\n=== 2) CONSULTA DO LIVRO ID 2 (Read via Optional) ===");
         dao.buscarPorId(2L).ifPresentOrElse(
-                livro -> System.out.println("✅ Encontrado: " + livro),
-                () -> System.out.println("⚠️ Nenhum livro com ID 2.")
+                livro -> System.out.println("Encontrado: " + livro),
+                () -> System.out.println("Nenhum livro com ID 2.")
         );
 
         System.out.println("\n=== 3) CONSULTA DE ID INEXISTENTE 999 (sem NullPointerException) ===");
         dao.buscarPorId(999L).ifPresentOrElse(
-                livro -> System.out.println("✅ Encontrado: " + livro),
-                () -> System.out.println("⚠️ Nenhum livro com ID 999 (tratado com segurança).")
+                livro -> System.out.println("Encontrado: " + livro),
+                () -> System.out.println("Nenhum livro com ID 999 (tratado com segurança).")
         );
 
         System.out.println("\n=== 4) LISTAGEM COMPLETA (Read em lote) ===");
